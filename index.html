@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lottie Example</title>
+</head>
+<style>
+    body { 
+        margin: 0; 
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 20px;
+        background-color: #f5f5f5;
+    }
+    dotlottie-wc { 
+        display: block; 
+        margin: 0 auto; 
+    }
+    .redirect-button {
+        background-color: #4CAF50;
+        border: none;
+        color: white;
+        padding: 15px 32px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 20px 2px;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: background-color 0.3s;
+    }
+    .redirect-button:hover {
+        background-color: #45a049;
+    }
+    .registration-form {
+        max-width: 500px;
+        margin: 30px auto;
+        padding: 30px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+    }
+    .submit-btn {
+        background-color: #4CAF50;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+        transition: background-color 0.3s;
+    }
+    .submit-btn:hover {
+        background-color: #45a049;
+    }
+    .submit-btn:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+    }
+    .success-message {
+        color: #4CAF50;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+    .error-message {
+        color: #f44336;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+</style>
+<body>
+    
+    <script id="lottie" src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+    <dotlottie-wc src="https://lottie.host/e2dcb511-4707-4b91-a877-d97283fabc1a/BROeyM05s5.lottie" style="width: 300px;height: 300px" speed="1" autoplay loop></dotlottie-wc>
+    
+    <button class="redirect-button" onclick="redirectToPage()">Go to Another Page</button>
+
+    <!-- Registration Form -->
+    <div class="registration-form">
+        <h2>Registration Form</h2>
+        <form id="registrationForm">
+            <input type="hidden" name="access_key" value="16e0c839-efad-44a9-8e08-70de921837ee">
+            
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+            
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" min="1" max="120">
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="4" placeholder="Enter your message here..."></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">Submit Registration</button>
+        </form>
+        
+        <div id="formMessage"></div>
+    </div>
+
+    <script>
+        function redirectToPage() {
+            // You can change this URL to any page you want to redirect to
+            window.location.href = "https://www.example.com";
+        }
+
+        // Form submission handling
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const formMessage = document.getElementById('formMessage');
+            
+            // Disable submit button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            formMessage.innerHTML = '';
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            // Submit to Web3Forms
+            fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    formMessage.innerHTML = '<div class="success-message">Registration submitted successfully! You will receive a confirmation email shortly.</div>';
+                    document.getElementById('registrationForm').reset();
+                } else {
+                    formMessage.innerHTML = '<div class="error-message">Error submitting form. Please try again.</div>';
+                }
+            })
+            .catch(error => {
+                formMessage.innerHTML = '<div class="error-message">Error submitting form. Please try again.</div>';
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Registration';
+            });
+        });
+    </script>
+
+</body>
+</html>
